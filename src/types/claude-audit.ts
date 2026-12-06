@@ -175,6 +175,8 @@ export interface ClaudeAuditRules {
   burst_prompts_per_minute: number
   enable_coding_fp_guard: boolean
   enable_secret_scanner: boolean
+  heavy_quota_share_pct: number
+  heavy_min_tokens: number
   custom_danger_keywords: string[]
 }
 

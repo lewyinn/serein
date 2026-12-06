@@ -30,6 +30,20 @@ const canWrite = computed(() => can('finance.write'))
 const overviewQuery = useClaudeAuditOverviewQuery()
 const members = computed(() => overviewQuery.data.value?.members ?? [])
 const seatBilling = computed(() => overviewQuery.data.value?.seat_billing)
+const rules = computed(() => overviewQuery.data.value?.rules)
+
+const effectiveQuotaPct = computed(() => {
+  const configured = rules.value?.heavy_quota_share_pct ?? 45
+  const activeCount = seatBilling.value?.active_members_count ?? members.value.length
+  if (activeCount < 2) return configured
+  const fairFloor = Math.min(85, Math.floor(100 / activeCount) + 20)
+  return Math.max(configured, fairFloor)
+})
+const minQuotaTokens = computed(() => rules.value?.heavy_min_tokens ?? 20000)
+
+function highQuotaTooltip(m: ClaudeMember): string {
+  return `Memakai ${m.quota_share_pct}% kuota tim (~${m.estimated_tokens.toLocaleString('id-ID')} token), melewati batas Fair-Use ≥ ${effectiveQuotaPct.value}% & ≥ ${minQuotaTokens.value.toLocaleString('id-ID')} token. Ini indikator pemakaian tinggi, bukan pelanggaran keamanan chat.`
+}
 
 const selectedUuid = ref<string>('')
 const editingMember = ref<ClaudeMember | null>(null)
@@ -139,7 +153,12 @@ function memberHourPct(cnt: number): number {
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="truncate text-body font-semibold text-ink">{{ m.display_name }}</span>
-                  <Tag v-if="m.is_heavy_abuser" severity="danger" value="Heavy Abuser" />
+                  <Tag
+                    v-if="m.is_heavy_abuser"
+                    v-tooltip.top="highQuotaTooltip(m)"
+                    severity="warn"
+                    value="Kuota Tinggi"
+                  />
                 </div>
                 <p class="truncate text-caption text-tertiary">{{ m.display_email }}</p>
               </div>
@@ -188,6 +207,12 @@ function memberHourPct(cnt: number): number {
                   <div class="flex flex-wrap items-center gap-2">
                     <h2 class="text-h1 font-semibold text-ink">{{ focusedMember.display_name }}</h2>
                     <ClaudeRiskTag :seat-status="focusedMember.seat_status" />
+                    <Tag
+                      v-if="focusedMember.is_heavy_abuser"
+                      v-tooltip.top="highQuotaTooltip(focusedMember)"
+                      severity="warn"
+                      value="Kuota Tinggi"
+                    />
                     <Tag v-if="focusedMember.auto_matched_sub" severity="info" value="Cocok Otomatis" />
                   </div>
                   <p class="mt-0.5 font-mono text-caption text-tertiary">

@@ -64,6 +64,8 @@ const rulesMut = useUpdateClaudeRulesMutation()
 const overlapMinutes = ref<number | null>(3)
 const nonstopHours = ref<number | null>(18)
 const burstRate = ref<number | null>(6)
+const heavyQuotaSharePct = ref<number | null>(45)
+const heavyMinTokens = ref<number | null>(20000)
 const codingFpGuard = ref(true)
 const secretScanner = ref(true)
 const keywords = ref<string[]>([])
@@ -77,6 +79,8 @@ watch(
     overlapMinutes.value = r.overlap_window_minutes
     nonstopHours.value = r.nonstop_hours_threshold
     burstRate.value = r.burst_prompts_per_minute
+    heavyQuotaSharePct.value = r.heavy_quota_share_pct
+    heavyMinTokens.value = r.heavy_min_tokens
     codingFpGuard.value = r.enable_coding_fp_guard
     secretScanner.value = r.enable_secret_scanner
     keywords.value = [...r.custom_danger_keywords]
@@ -135,6 +139,8 @@ async function saveRules() {
       overlap_window_minutes: Math.max(1, Math.min(60, overlapMinutes.value ?? 3)),
       nonstop_hours_threshold: Math.max(6, Math.min(24, nonstopHours.value ?? 18)),
       burst_prompts_per_minute: Math.max(3, Math.min(60, burstRate.value ?? 6)),
+      heavy_quota_share_pct: Math.max(25, Math.min(95, heavyQuotaSharePct.value ?? 45)),
+      heavy_min_tokens: Math.max(1000, Math.min(5000000, heavyMinTokens.value ?? 20000)),
       enable_coding_fp_guard: codingFpGuard.value,
       enable_secret_scanner: secretScanner.value,
       custom_danger_keywords: keywords.value,
@@ -339,6 +345,44 @@ async function saveRules() {
               <p class="text-caption text-tertiary">
                 Warning bila satu akun mengirim sebanyak ini prompt dalam 60 detik, tanda dipakai bot atau skrip.
                 Bawaan 6 prompt.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid gap-4 border-t border-border pt-4 md:grid-cols-2">
+            <div class="flex flex-col gap-1.5">
+              <label for="rl-heavy-pct" class="text-label font-medium text-ink">Ambang kuota tinggi per member</label>
+              <InputNumber
+                id="rl-heavy-pct"
+                v-model="heavyQuotaSharePct"
+                :min="25"
+                :max="95"
+                suffix="%"
+                show-buttons
+                fluid
+              />
+              <p class="text-caption text-tertiary">
+                Menandai member dengan badge <strong>Kuota Tinggi</strong> (bukan pelanggaran keamanan) bila porsi
+                estimasi tokennya mencapai batas ini. Pada tim 2–3 orang, ambang otomatis menyesuaikan minimal
+                rata-rata + 20%. Bawaan 45%.
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="rl-heavy-tokens" class="text-label font-medium text-ink">Minimum estimasi token kuota tinggi</label>
+              <InputNumber
+                id="rl-heavy-tokens"
+                v-model="heavyMinTokens"
+                :min="1000"
+                :max="5000000"
+                :step="5000"
+                suffix=" token"
+                show-buttons
+                fluid
+              />
+              <p class="text-caption text-tertiary">
+                Badge Kuota Tinggi baru muncul bila estimasi token member melewati batas ini, agar tidak muncul saat
+                total pemakaian tim masih kecil. Bawaan 20.000 token.
               </p>
             </div>
           </div>

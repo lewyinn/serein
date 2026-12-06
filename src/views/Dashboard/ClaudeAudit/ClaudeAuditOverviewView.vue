@@ -32,7 +32,7 @@ import { usePageHeader } from '@/composables/common/usePageHeader'
 import { usePermission } from '@/composables/common/usePermission'
 import { formatRelativeTime } from '@/lib/dates'
 import { formatRupiah } from '@/lib/money'
-import type { ClaudeConversationItem, ClaudeHourBucket } from '@/types/claude-audit'
+import type { ClaudeConversationItem, ClaudeHourBucket, ClaudeMember } from '@/types/claude-audit'
 
 usePageHeader('Audit AI', 'Keamanan organisasi Claude Team, beban kuota member, dan sinkronisasi seat klien')
 
@@ -52,6 +52,19 @@ const demoMut = useLoadClaudeDemoMutation()
 
 const inspectedUuid = ref<string | null>(null)
 const data = computed(() => overviewQuery.data.value)
+
+const effectiveQuotaPct = computed(() => {
+  const configured = data.value?.rules.heavy_quota_share_pct ?? 45
+  const activeCount = data.value?.seat_billing.active_members_count ?? data.value?.members.length ?? 0
+  if (activeCount < 2) return configured
+  const fairFloor = Math.min(85, Math.floor(100 / activeCount) + 20)
+  return Math.max(configured, fairFloor)
+})
+const minQuotaTokens = computed(() => data.value?.rules.heavy_min_tokens ?? 20000)
+
+function highQuotaTooltip(m: ClaudeMember): string {
+  return `Memakai ${m.quota_share_pct}% kuota tim (~${m.estimated_tokens.toLocaleString('id-ID')} token), melewati batas Fair-Use ≥ ${effectiveQuotaPct.value}% & ≥ ${minQuotaTokens.value.toLocaleString('id-ID')} token. Ini indikator pemakaian tinggi, bukan pelanggaran keamanan chat.`
+}
 
 const maxHourTotal = computed(() => {
   const buckets = data.value?.hourly_histogram ?? []
@@ -419,7 +432,12 @@ async function copyAlertEvidence(item: ClaudeConversationItem) {
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                       <span class="truncate text-label font-semibold text-ink">{{ m.display_name }}</span>
-                      <Tag v-if="m.is_heavy_abuser" severity="danger" value="Heavy Abuser" />
+                      <Tag
+                        v-if="m.is_heavy_abuser"
+                        v-tooltip.top="highQuotaTooltip(m)"
+                        severity="warn"
+                        value="Kuota Tinggi"
+                      />
                     </div>
                     <span class="truncate text-caption text-tertiary">{{ m.display_email }}</span>
                   </div>
