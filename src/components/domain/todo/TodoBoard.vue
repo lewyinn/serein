@@ -104,8 +104,13 @@ function onCardKey(e: KeyboardEvent, todo: Todo) {
             <div class="flex flex-col gap-2">
               <span :class="['text-label', t.status === 'done' ? 'text-tertiary line-through' : 'text-ink']">{{ t.title }}</span>
               <div class="flex flex-wrap items-center gap-2 text-caption text-secondary">
-                <span v-if="t.due_date" :class="['flex items-center gap-1', isOverdue(t) && 'text-expense']">
-                  <PhCalendarDots class="size-3.5" aria-hidden="true" />{{ formatDate(t.due_date) }}
+                <span v-if="t.start_date || t.due_date" :class="['flex items-center gap-1', isOverdue(t) && 'text-expense']">
+                  <PhCalendarDots class="size-3.5" aria-hidden="true" />
+                  <template v-if="t.start_date && t.due_date && t.start_date !== t.due_date">
+                    {{ formatDate(t.start_date) }} – {{ formatDate(t.due_date) }}
+                  </template>
+                  <template v-else-if="t.due_date">{{ formatDate(t.due_date) }}</template>
+                  <template v-else-if="t.start_date">Mulai {{ formatDate(t.start_date) }}</template>
                 </span>
                 <PhRepeat v-if="t.rrule" class="size-3.5" aria-label="Berulang" />
                 <Tag v-if="t.priority !== 'none'" :severity="priorityMeta(t.priority).severity" :value="priorityMeta(t.priority).label" />

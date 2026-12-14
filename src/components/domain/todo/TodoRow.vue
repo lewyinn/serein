@@ -37,10 +37,19 @@ const overdue = computed(() => isOverdue(props.todo))
     >
       <span :class="['truncate', done ? 'text-tertiary line-through' : 'text-ink']">{{ todo.title }}</span>
       <span class="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-secondary">
-        <span v-if="todo.due_date" :class="['flex items-center gap-1', overdue && 'text-expense']">
+        <span v-if="todo.start_date || todo.due_date" :class="['flex items-center gap-1', overdue && 'text-expense']">
           <PhCalendarDots class="size-3.5" aria-hidden="true" />
-          {{ formatDate(todo.due_date) }}<template v-if="todo.due_time">, {{ todo.due_time }}</template>
-          <span class="text-tertiary">· {{ formatRelativeDay(todo.due_date) }}</span>
+          <template v-if="todo.start_date && todo.due_date && todo.start_date !== todo.due_date">
+            {{ formatDate(todo.start_date) }} – {{ formatDate(todo.due_date) }}<template v-if="todo.due_time">, {{ todo.due_time }}</template>
+            <span class="text-tertiary">· {{ formatRelativeDay(todo.due_date) }}</span>
+          </template>
+          <template v-else-if="todo.due_date">
+            {{ formatDate(todo.due_date) }}<template v-if="todo.due_time">, {{ todo.due_time }}</template>
+            <span class="text-tertiary">· {{ formatRelativeDay(todo.due_date) }}</span>
+          </template>
+          <template v-else-if="todo.start_date">
+            Mulai {{ formatDate(todo.start_date) }}
+          </template>
         </span>
         <span v-if="todo.rrule" class="flex items-center gap-1" :title="todo.rule_text">
           <PhRepeat class="size-3.5" aria-hidden="true" />{{ todo.rule_text }}

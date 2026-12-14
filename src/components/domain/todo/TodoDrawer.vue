@@ -39,6 +39,7 @@ const ask = useAppConfirm()
 
 const todo = computed(() => todoQuery.data.value ?? null)
 const title = ref('')
+const startDate = ref<Date | null>(null)
 const dueDate = ref<Date | null>(null)
 const dueTime = ref<Date | null>(null)
 const tags = ref<string[]>([])
@@ -62,6 +63,7 @@ watch(
     if (!t) return
     syncing = true
     title.value = t.title
+    startDate.value = parseApiDate(t.start_date)
     dueDate.value = parseApiDate(t.due_date)
     dueTime.value = timeToDate(t.due_time)
     tags.value = [...t.tags]
@@ -82,6 +84,19 @@ function saveTitle() {
   if (t && t !== todo.value?.title) save({ title: t })
 }
 
+function saveStart() {
+  if (!startDate.value) {
+    save({ clear_start_date: true })
+    return
+  }
+  const body: TodoPatch = { start_date: toApiDate(startDate.value) }
+  if (dueDate.value && dueDate.value < startDate.value) {
+    dueDate.value = startDate.value
+    body.due_date = toApiDate(startDate.value)
+  }
+  save(body)
+}
+
 function saveDue() {
   if (!dueDate.value) {
     save({ clear_due_date: true })
@@ -89,6 +104,10 @@ function saveDue() {
     return
   }
   const body: TodoPatch = { due_date: toApiDate(dueDate.value) }
+  if (startDate.value && startDate.value > dueDate.value) {
+    startDate.value = dueDate.value
+    body.start_date = toApiDate(dueDate.value)
+  }
   if (dueTime.value) body.due_time = `${pad(dueTime.value.getHours())}:${pad(dueTime.value.getMinutes())}`
   else body.clear_due_time = true
   save(body)
@@ -185,10 +204,14 @@ async function remove() {
           />
         </div>
         <div class="flex flex-col gap-1.5">
-          <label for="todo-due" class="text-label text-secondary">Tenggat</label>
-          <DatePicker v-model="dueDate" input-id="todo-due" date-format="d M yy" show-icon icon-display="input" show-button-bar fluid @update:model-value="saveDue" />
+          <label for="todo-start" class="text-label text-secondary">Tanggal mulai</label>
+          <DatePicker v-model="startDate" input-id="todo-start" date-format="d M yy" show-icon icon-display="input" show-button-bar fluid @update:model-value="saveStart" />
         </div>
         <div class="flex flex-col gap-1.5">
+          <label for="todo-due" class="text-label text-secondary">Tanggal selesai / tenggat</label>
+          <DatePicker v-model="dueDate" input-id="todo-due" :min-date="startDate ?? undefined" date-format="d M yy" show-icon icon-display="input" show-button-bar fluid @update:model-value="saveDue" />
+        </div>
+        <div class="flex flex-col gap-1.5 sm:col-span-2">
           <label for="todo-time" class="text-label text-secondary">Jam (opsional)</label>
           <DatePicker v-model="dueTime" input-id="todo-time" time-only hour-format="24" :disabled="!dueDate" show-button-bar fluid @update:model-value="saveDue" />
         </div>

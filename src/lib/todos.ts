@@ -50,9 +50,9 @@ export function groupTodos(todos: Todo[], now: Date = new Date()): Array<{ key: 
   const groups: Record<TodoGroupKey, Todo[]> = { overdue: [], today: [], upcoming: [], someday: [], done: [] }
   for (const t of todos) {
     if (t.status === 'done') groups.done.push(t)
-    else if (!t.due_date) groups.someday.push(t)
-    else if (t.due_date < today) groups.overdue.push(t)
-    else if (t.due_date === today) groups.today.push(t)
+    else if (!t.due_date && !t.start_date) groups.someday.push(t)
+    else if (t.due_date && t.due_date < today) groups.overdue.push(t)
+    else if ((t.start_date && t.start_date <= today) || t.due_date === today) groups.today.push(t)
     else groups.upcoming.push(t)
   }
   groups.done.sort((a, b) => (b.completed_at ?? '').localeCompare(a.completed_at ?? ''))

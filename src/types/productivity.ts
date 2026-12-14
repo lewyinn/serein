@@ -49,6 +49,7 @@ export interface Todo {
   title: string
   status: TodoStatus
   priority: TodoPriority
+  start_date: DateString | null
   due_date: DateString | null
   due_time: string | null
   tags: string[]
@@ -70,6 +71,7 @@ export interface TodoInput {
   title: string
   status?: TodoStatus
   priority?: TodoPriority
+  start_date?: DateString | null
   due_date?: DateString | null
   due_time?: string | null
   tags?: string[]
@@ -82,6 +84,8 @@ export interface TodoPatch {
   title?: string
   status?: TodoStatus
   priority?: TodoPriority
+  start_date?: DateString
+  clear_start_date?: boolean
   due_date?: DateString
   clear_due_date?: boolean
   due_time?: string
