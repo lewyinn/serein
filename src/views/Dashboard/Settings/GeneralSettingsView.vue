@@ -5,27 +5,16 @@ import Button from 'primevue/button'
 import Card from 'primevue/card'
 import Message from 'primevue/message'
 import Select from 'primevue/select'
-import SelectButton from 'primevue/selectbutton'
 import { computed, ref, watch } from 'vue'
 
 import SettingsShell from '@/components/layout/SettingsShell.vue'
 import { useAppToast } from '@/composables/common/useAppToast'
-import { useColorScheme } from '@/composables/common/useColorScheme'
 import { usePageHeader } from '@/composables/common/usePageHeader'
 import { useUpdateSettingsMutation } from '@/composables/settings/useSettingsMutations'
 import { useSettingsQuery } from '@/composables/settings/useSettingsQueries'
-import type { ColorSchemePreference } from '@/lib/color-scheme'
 import { DATE_FORMAT_OPTIONS } from '@/lib/dates'
 
 const toast = useAppToast()
-
-// Tema disimpan di perangkat ini (localStorage), jadi berlaku langsung tanpa tombol Simpan.
-const colorScheme = useColorScheme()
-const themeOptions: Array<{ label: string; value: ColorSchemePreference }> = [
-  { label: 'Ikuti perangkat', value: 'system' },
-  { label: 'Terang', value: 'light' },
-  { label: 'Gelap', value: 'dark' },
-]
 usePageHeader('Pengaturan', 'Umum')
 
 const settingsQuery = useSettingsQuery()
@@ -33,9 +22,9 @@ const updateMut = useUpdateSettingsMutation()
 const formError = ref<string | null>(null)
 
 const timezones = [
-  { label: 'WIB · Asia/Jakarta', value: 'Asia/Jakarta' },
-  { label: 'WITA · Asia/Makassar', value: 'Asia/Makassar' },
-  { label: 'WIT · Asia/Jayapura', value: 'Asia/Jayapura' },
+  { label: 'WIB (Asia/Jakarta)', value: 'Asia/Jakarta' },
+  { label: 'WITA (Asia/Makassar)', value: 'Asia/Makassar' },
+  { label: 'WIT (Asia/Jayapura)', value: 'Asia/Jayapura' },
 ]
 const sample = new Date(2026, 10, 23)
 const dateOptions = DATE_FORMAT_OPTIONS.map((o) => ({ label: format(sample, o.pattern, { locale: id }), value: o.value }))
@@ -82,25 +71,6 @@ async function saveGeneral() {
 <template>
   <SettingsShell>
     <Message v-if="formError" severity="error" size="small">{{ formError }}</Message>
-
-    <Card>
-      <template #title><h2 class="text-h2">Tampilan</h2></template>
-      <template #subtitle>Pilihan ini disimpan di perangkat ini dan langsung berlaku.</template>
-      <template #content>
-        <div class="flex flex-col gap-1">
-          <span id="st-theme-label" class="text-label text-secondary">Tema</span>
-          <SelectButton
-            :model-value="colorScheme.preference.value"
-            :options="themeOptions"
-            option-label="label"
-            option-value="value"
-            :allow-empty="false"
-            aria-labelledby="st-theme-label"
-            @update:model-value="colorScheme.setPreference($event)"
-          />
-        </div>
-      </template>
-    </Card>
 
     <Card>
       <template #title><h2 class="text-h2">Umum</h2></template>

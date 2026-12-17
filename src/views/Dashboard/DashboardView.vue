@@ -15,7 +15,7 @@ import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
 import Select from 'primevue/select'
 import SelectButton from 'primevue/selectbutton'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import BudgetProgressCard from '@/components/domain/category/BudgetProgressCard.vue'
@@ -43,7 +43,7 @@ import {
   useCashflowProjectionQuery,
   useDashboardQuery,
 } from '@/composables/dashboard/useDashboardQueries'
-import { greeting, periodRange, toApiDate, type PeriodPreset } from '@/lib/dates'
+import { formatDate, greeting, periodRange, toApiDate, type PeriodPreset } from '@/lib/dates'
 import { formatRupiah } from '@/lib/money'
 import { useAuthStore } from '@/stores/auth'
 import type { CashflowHorizon, CashflowProjection, Dashboard, DashboardScope, PeriodKey } from '@/types/dashboard'
@@ -81,6 +81,12 @@ const periodOptions: Array<{ label: string; value: PeriodKey }> = [
   { label: 'Kustom', value: 'custom' },
 ]
 const customRange = ref<Date[] | null>(null)
+watch(period, (p) => {
+  if (p === 'custom' && !customRange.value?.length) {
+    const now = new Date()
+    customRange.value = [new Date(now.getFullYear(), now.getMonth(), 1), now]
+  }
+})
 
 const filters = computed(() => {
   let range: { from: string; to: string }
@@ -156,7 +162,7 @@ const subtitle = computed(() => {
   const overdue = data.value.business_extras?.receivables.overdue_count ?? 0
   if (pending) parts.push(`${pending} transaksi menunggu konfirmasi`)
   if (overdue) parts.push(`${overdue} invoice jatuh tempo`)
-  return parts.join(' · ') || 'Semua tercatat rapi.'
+  return parts.join(', ') || 'Semua tercatat rapi.'
 })
 usePageHeader(() => `${greeting()}${firstName.value ? `, ${firstName.value}` : ''}`, subtitle)
 
@@ -179,7 +185,15 @@ const heroTitle = computed(() => {
   return isBusinessMode.value ? 'Saldo rekening bisnis' : 'Saldo rekening pribadi'
 })
 const periodLabel = computed(() => {
-  if (period.value === 'custom') return 'rentang terpilih'
+  if (period.value === 'custom') {
+    const [start, end] = customRange.value ?? []
+    if (start) {
+      const fromText = formatDate(toApiDate(start))
+      const toText = formatDate(toApiDate(end ?? start))
+      return fromText === toText ? fromText : `${fromText} - ${toText}`
+    }
+    return 'rentang terpilih'
+  }
   return (periodOptions.find((o) => o.value === period.value)?.label ?? '').toLowerCase()
 })
 
@@ -249,8 +263,8 @@ function openMonth(month: string, kind: 'income' | 'expense') {
         <PhStack v-else-if="isBusinessMode" class="size-4 text-tertiary" aria-hidden="true" />
         <PhUser v-else class="size-4 text-tertiary" aria-hidden="true" />
         <span class="font-semibold text-ink">{{ workspaceLabel }}</span>
-        <span v-if="isBusinessMode" class="text-tertiary">· ganti workspace bisnis di sidebar</span>
-        <span v-else class="text-tertiary">· terpisah dari keuangan bisnis</span>
+        <span v-if="isBusinessMode" class="text-tertiary">ganti workspace bisnis di sidebar</span>
+        <span v-else class="text-tertiary">terpisah dari keuangan bisnis</span>
       </p>
       <div class="flex flex-wrap items-center gap-2">
         <Select v-model="period" :options="periodOptions" option-label="label" option-value="value" class="w-36" aria-label="Periode">
@@ -333,8 +347,8 @@ function openMonth(month: string, kind: 'income' | 'expense') {
           <h2 id="dash-budget-title" class="text-h2">Budget Bulanan</h2>
           <p class="num text-caption text-tertiary">
             Terpakai {{ formatRupiah(budgetSummary.total_spent) }} dari {{ formatRupiah(budgetSummary.total_budget) }}
-            <span v-if="budgetSummary.exceeded_count"> · {{ budgetSummary.exceeded_count }} melewati batas</span>
-            <span v-if="budgetSummary.warning_count"> · {{ budgetSummary.warning_count }} hampir penuh</span>
+            <span v-if="budgetSummary.exceeded_count">, {{ budgetSummary.exceeded_count }} melewati batas</span>
+            <span v-if="budgetSummary.warning_count">, {{ budgetSummary.warning_count }} hampir penuh</span>
           </p>
         </div>
         <RouterLink to="/dashboard/categories" class="shrink-0 rounded-control text-label text-secondary hover:text-ink">
@@ -380,35 +394,96 @@ function openMonth(month: string, kind: 'income' | 'expense') {
     </div>
 
     <div class="grid gap-4 xl:grid-cols-12">
-      <section class="min-w-0 rounded-card border border-border bg-surface p-5 xl:col-span-7" aria-labelledby="bottom-title">
+      <section class="min-w-0 rounded-panel border border-border bg-surface p-5 shadow-xs xl:col-span-7" aria-labelledby="recent-tx-title">
         <div class="mb-4 flex items-center justify-between gap-3">
           <div>
-            <h2 id="bottom-title" class="text-h2">{{ showInvoices ? 'Invoice belum lunas' : 'Jadwal mendatang' }}</h2>
-            <p v-if="showInvoices && data.business_extras" class="num text-caption text-tertiary">
-              {{ data.business_extras.receivables.count }} invoice · piutang {{ formatRupiah(data.business_extras.receivables.total) }}
-            </p>
-            <p v-else-if="!showInvoices" class="text-caption text-tertiary">7 hari ke depan</p>
+            <h2 id="recent-tx-title" class="text-h2 font-bold text-ink">Transaksi Terbaru</h2>
+            <p class="text-caption text-tertiary">5 aktivitas terakhir pada periode ini</p>
           </div>
-          <RouterLink :to="showInvoices ? '/dashboard/invoices' : '/dashboard/schedules'" class="shrink-0 rounded-control text-label text-secondary hover:text-ink">Lihat semua</RouterLink>
+          <RouterLink
+            :to="isBusinessMode ? '/dashboard/business/transactions' : '/dashboard/transactions'"
+            class="shrink-0 rounded-control text-label font-semibold text-accent hover:text-accent-hover"
+          >
+            Lihat semua
+          </RouterLink>
         </div>
-        <UnpaidInvoicesTable v-if="showInvoices" />
-        <UpcomingSchedulesTable v-else :items="data.upcoming ?? []" />
+
+        <ul v-if="data.recent_transactions.length" class="divide-y divide-border">
+          <li
+            v-for="tx in data.recent_transactions.slice(0, 5)"
+            :key="tx.id"
+            class="flex items-center gap-3 py-3"
+          >
+            <span
+              :class="[
+                'flex size-9 shrink-0 items-center justify-center rounded-control',
+                tx.kind === 'income'
+                  ? 'bg-income-soft text-income'
+                  : tx.kind === 'expense'
+                    ? 'bg-expense-soft text-expense'
+                    : 'bg-accent-soft text-accent',
+              ]"
+            >
+              <PhArrowDownLeft v-if="tx.kind === 'income'" class="size-4" aria-hidden="true" />
+              <PhArrowUpRight v-else class="size-4" aria-hidden="true" />
+            </span>
+            <div class="flex min-w-0 flex-1 flex-col">
+              <span class="truncate text-label font-semibold text-ink">{{ tx.description || tx.category_name || 'Transaksi' }}</span>
+              <span class="truncate text-caption text-tertiary">{{ tx.account_name }}, {{ tx.occurred_on }}</span>
+            </div>
+            <span
+              v-if="tx.scope"
+              :class="[
+                'hidden shrink-0 rounded-md px-2 py-0.5 text-caption font-semibold sm:inline-flex',
+                tx.scope === 'business' ? 'bg-accent-soft text-accent' : 'bg-surface-muted text-secondary',
+              ]"
+            >
+              {{ tx.scope === 'business' ? 'Bisnis' : 'Pribadi' }}
+            </span>
+            <span
+              :class="[
+                'num shrink-0 font-mono text-label font-bold',
+                tx.kind === 'income' ? 'text-income' : tx.kind === 'expense' ? 'text-expense' : 'text-ink',
+              ]"
+            >
+              {{ tx.kind === 'income' ? '+' : tx.kind === 'expense' ? '-' : '' }}{{ formatRupiah(tx.amount) }}
+            </span>
+          </li>
+        </ul>
+        <p v-else class="py-6 text-label text-tertiary">Belum ada transaksi di periode ini.</p>
       </section>
 
       <div class="flex min-w-0 flex-col gap-4 xl:col-span-5">
+        <section class="min-w-0 rounded-panel border border-border bg-surface p-5 shadow-xs" aria-labelledby="bottom-title">
+          <div class="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 id="bottom-title" class="text-h2 font-bold text-ink">{{ showInvoices ? 'Invoice belum lunas' : 'Jadwal Mendatang' }}</h2>
+              <p v-if="showInvoices && data.business_extras" class="num text-caption text-tertiary">
+                {{ data.business_extras.receivables.count }} invoice, piutang {{ formatRupiah(data.business_extras.receivables.total) }}
+              </p>
+              <p v-else-if="!showInvoices" class="text-caption text-tertiary">7 hari ke depan</p>
+            </div>
+            <RouterLink :to="showInvoices ? '/dashboard/invoices' : '/dashboard/schedules'" class="shrink-0 rounded-control text-label font-semibold text-accent hover:text-accent-hover">
+              Kelola
+            </RouterLink>
+          </div>
+          <UnpaidInvoicesTable v-if="showInvoices" />
+          <UpcomingSchedulesTable v-else :items="data.upcoming ?? []" />
+        </section>
+
         <DueBillsCard
           v-if="scope === 'business'"
           :limit="4"
           hide-when-empty
           @open="(id) => router.push({ path: '/dashboard/subscriptions', query: { open: id } })"
         />
-        <div v-if="isBusinessMode" class="rounded-card border border-border bg-surface p-5">
+        <div v-if="isBusinessMode" class="rounded-panel border border-border bg-surface p-5 shadow-xs">
           <RecurringCashflowCard />
         </div>
-        <div v-if="isBusinessMode && separatedAccounts" class="rounded-card border border-border bg-surface p-5">
+        <div v-if="isBusinessMode && separatedAccounts" class="rounded-panel border border-border bg-surface p-5 shadow-xs">
           <BusinessAccountsCard :business-id="ws.kind.value === 'business' ? ws.businessId.value : null" />
         </div>
-        <div class="rounded-card border border-border bg-surface p-5">
+        <div class="rounded-panel border border-border bg-surface p-5 shadow-xs">
           <PendingConfirmCard :scope="isBusinessMode ? 'business' : 'personal'" />
         </div>
       </div>

@@ -13,8 +13,6 @@ import { usePermission } from '@/composables/common/usePermission'
 import { useAuthStore } from '@/stores/auth'
 import { useUiStore } from '@/stores/ui'
 
-import ThemeToggle from './ThemeToggle.vue'
-
 const route = useRoute()
 const ui = useUiStore()
 const auth = useAuthStore()
@@ -58,10 +56,10 @@ const notifPopover = useTemplateRef<InstanceType<typeof Popover>>('notifPopover'
 
     <template #end>
       <div class="flex items-center gap-2">
-        <Button severity="secondary" outlined class="hidden h-10 gap-2 px-3 md:inline-flex" aria-label="Cari dan perintah" aria-keyshortcuts="/ Control+K" @click="ui.commandPaletteOpen = true">
-          <PhMagnifyingGlass class="size-4 shrink-0 text-secondary" aria-hidden="true" />
-          <span class="text-label text-secondary">Cari…</span>
-          <kbd class="ml-2 rounded-chip border border-border px-1.5 font-mono text-caption text-tertiary">/</kbd>
+        <Button severity="secondary" outlined class="hidden h-10 gap-2 bg-surface px-3 md:inline-flex" aria-label="Cari dan perintah" aria-keyshortcuts="/ Control+K" @click="ui.commandPaletteOpen = true">
+          <PhMagnifyingGlass class="size-4 shrink-0 text-tertiary" aria-hidden="true" />
+          <span class="text-label text-tertiary">Cari transaksi...</span>
+          <kbd class="ml-2 rounded-md bg-surface-muted px-1.5 py-0.5 font-mono text-caption text-secondary">Ctrl K</kbd>
         </Button>
         <Button severity="secondary" text rounded class="md:hidden" aria-label="Cari" @click="ui.commandPaletteOpen = true">
           <template #icon><PhMagnifyingGlass class="size-5" aria-hidden="true" /></template>
@@ -76,18 +74,16 @@ const notifPopover = useTemplateRef<InstanceType<typeof Popover>>('notifPopover'
           tabindex="0"
         />
 
-        <ThemeToggle />
-
         <OverlayBadge v-if="notifCount > 0" :value="notifCount" size="small">
-          <Button severity="secondary" text rounded :aria-label="`Notifikasi, ${notifCount} perlu tindakan`" @click="notifPopover?.toggle($event)">
+          <Button severity="secondary" outlined class="size-10 bg-surface" :aria-label="`Notifikasi, ${notifCount} perlu tindakan`" @click="notifPopover?.toggle($event)">
             <template #icon><PhBell weight="fill" class="size-5" aria-hidden="true" /></template>
           </Button>
         </OverlayBadge>
-        <Button v-else severity="secondary" text rounded aria-label="Notifikasi" @click="notifPopover?.toggle($event)">
+        <Button v-else severity="secondary" outlined class="size-10 bg-surface" aria-label="Notifikasi" @click="notifPopover?.toggle($event)">
           <template #icon><PhBell class="size-5" aria-hidden="true" /></template>
         </Button>
 
-        <Button v-if="can('finance.write')" label="Catat" aria-keyshortcuts="N" @click="ui.openQuickAdd()">
+        <Button v-if="can('finance.write')" label="Catat Transaksi" class="h-10 px-4" aria-keyshortcuts="N" @click="ui.openQuickAdd()">
           <template #icon><PhPlus class="size-4" aria-hidden="true" /></template>
         </Button>
       </div>

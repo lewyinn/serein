@@ -2,13 +2,9 @@ import { definePreset } from '@primeuix/themes'
 import Aura from '@primeuix/themes/aura'
 
 /*
- * Preset PrimeVue untuk tema "Laut Senja" (Modern Fintech).
- *
- * Semua warna menunjuk ke token CSS di src/style.css. Token itu ditulis dengan light-dark(),
- * jadi mode terang dan gelap berganti di CSS, tanpa bantuan PrimeVue. Karena itu PrimeVue
- * dikunci ke satu skema (kunci `dark`, diaktifkan class statis `clario-theme` di <html>):
- * skala `surface` di bawah memetakan 0 = teks utama sampai 950 = kanvas, dan nilainya ikut
- * berbalik sendiri saat mode berganti.
+ * Preset PrimeVue untuk tema "Serein V2 — Modern Fintech" (Light-Only).
+ * Semua warna menunjuk ke token CSS di src/style.css. PrimeVue dikunci ke satu skema
+ * melalui class statis `clario-theme` di <html>.
  */
 const surface = {
   0: 'var(--ink)',
@@ -107,7 +103,7 @@ const ClarioPreset = definePreset(Aura, {
           color: 'var(--accent-ink)',
           focusColor: 'var(--accent-ink)',
         },
-        mask: { background: 'light-dark(rgb(13 43 49 / 0.45), rgb(0 0 0 / 0.6))', color: 'var(--ink)' },
+        mask: { background: 'rgb(14 17 27 / 0.46)', color: 'var(--ink)' },
         formField: {
           background: 'var(--surface)',
           disabledBackground: 'var(--surface-sunken)',

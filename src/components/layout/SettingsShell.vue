@@ -20,7 +20,7 @@ const items = computed(() =>
 </script>
 
 <template>
-  <div class="mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-6">
+  <div class="flex w-full min-w-0 flex-col gap-6">
     <Select
       :model-value="route.path"
       :options="items"

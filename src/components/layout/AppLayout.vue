@@ -104,10 +104,10 @@ useHotkeys({
       <AppSidebar in-drawer />
     </Drawer>
 
-    <div class="flex min-w-0 flex-1 flex-col lg:py-3 lg:pr-3">
-      <div class="flex min-w-0 flex-1 flex-col bg-surface lg:rounded-hero lg:border lg:border-border">
+    <div class="flex min-w-0 flex-1 flex-col">
+      <div class="v2-atmosphere-top flex min-w-0 flex-1 flex-col bg-canvas">
         <AppHeader />
-        <main id="konten" class="w-full min-w-0 flex-1 p-4 md:p-6" tabindex="-1">
+        <main id="konten" class="w-full min-w-0 flex-1 px-4 pb-6 pt-2 md:px-6 md:pb-8" tabindex="-1">
           <slot />
         </main>
       </div>

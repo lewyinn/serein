@@ -1,18 +1,12 @@
-import { colorSchemeVersion } from './color-scheme'
-
 type Options = Record<string, unknown>
 
 let probe: HTMLElement | null = null
 
 /**
- * Nilai warna sebuah token CSS dalam bentuk yang bisa dipakai canvas, mis. `rgb(15, 74, 84)`.
- * Token ditulis dengan light-dark(), jadi nilainya harus diselesaikan browser lewat elemen
- * penguji, bukan dibaca mentah. Membaca colorSchemeVersion membuat computed yang memanggil
- * fungsi ini dihitung ulang saat tema berganti.
+ * Nilai warna sebuah token CSS dalam bentuk yang bisa dipakai canvas, mis. `rgb(47, 124, 246)`.
  */
 export function cssVar(name: string): string {
   if (typeof document === 'undefined') return ''
-  void colorSchemeVersion.value
   if (!probe) {
     probe = document.createElement('span')
     probe.hidden = true

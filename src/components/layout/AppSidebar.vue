@@ -143,7 +143,7 @@ function linkClass(active: boolean) {
 </script>
 
 <template>
-  <div class="flex h-full w-full min-w-0 bg-canvas">
+  <div class="flex h-full w-full min-w-0 border-r border-border bg-surface">
     <SidebarPrimaryRail
       :modules="availableModules"
       :selected-key="activeModule.key"

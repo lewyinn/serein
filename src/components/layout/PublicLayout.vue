@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useWindowScroll } from '@vueuse/core'
-import { PhArrowRight } from '@phosphor-icons/vue'
+import { PhGithubLogo, PhGlobe } from '@phosphor-icons/vue'
 import Button from 'primevue/button'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
@@ -16,59 +16,97 @@ const auth = useAuthStore()
 const loggedIn = computed(() => auth.isAuthenticated)
 
 const anchors = [
+  { href: '#beranda', label: 'Beranda' },
   { href: '#keuangan', label: 'Keuangan' },
-  { href: '#jadwal', label: 'Jadwal' },
+  { href: '#proyeksi', label: 'Proyeksi' },
   { href: '#invoice', label: 'Invoice' },
+  { href: '#otomasi', label: 'Otomasi' },
 ]
 const year = new Date().getFullYear()
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col bg-canvas">
-    <header class="sticky top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
-      <nav
-        :class="[
-          'mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 rounded-full border pl-4 pr-2 backdrop-blur-xl transition-all duration-200 ease-clario',
-          scrolled ? 'border-border-strong bg-surface/85 shadow-md' : 'border-border bg-surface/60',
-        ]"
-        aria-label="Utama"
-      >
-        <RouterLink to="/" class="rounded-full" aria-label="Serein, ke beranda">
+  <div class="flex min-h-screen flex-col bg-surface">
+    <header
+      :class="[
+        'sticky top-0 z-40 border-b transition-all duration-200 ease-clario',
+        scrolled ? 'border-border bg-surface/95 shadow-xs backdrop-blur-md' : 'border-transparent bg-surface',
+      ]"
+    >
+      <nav class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-4 md:px-10" aria-label="Utama">
+        <RouterLink to="/" class="rounded-control" aria-label="Serein, ke beranda">
           <BrandMark size="sm" />
         </RouterLink>
 
-        <ul v-if="isLanding" class="hidden items-center gap-1 md:flex">
-          <li v-for="a in anchors" :key="a.href">
+        <ul v-if="isLanding" class="hidden items-center gap-7 md:flex">
+          <li v-for="(a, idx) in anchors" :key="a.href">
             <a
               :href="a.href"
-              class="block rounded-full px-3 py-1.5 text-label text-secondary transition-colors duration-120 hover:bg-surface-muted hover:text-ink"
+              :class="[
+                'text-label transition-colors duration-150 hover:text-ink',
+                idx === 0 ? 'font-semibold text-ink' : 'font-medium text-tertiary',
+              ]"
             >
               {{ a.label }}
             </a>
           </li>
         </ul>
 
-        <RouterLink v-slot="{ navigate }" :to="loggedIn ? '/dashboard' : '/login'" custom>
-          <Button :label="loggedIn ? 'Buka Dashboard' : 'Masuk'" size="small" rounded icon-pos="right" @click="navigate">
-            <template #icon><PhArrowRight class="size-4" aria-hidden="true" /></template>
-          </Button>
-        </RouterLink>
+        <div class="flex items-center gap-4">
+          <RouterLink
+            v-if="!loggedIn"
+            to="/login"
+            class="hidden text-label font-semibold text-ink transition-colors hover:text-accent sm:inline-block"
+          >
+            Masuk
+          </RouterLink>
+          <RouterLink v-slot="{ navigate }" :to="loggedIn ? '/dashboard' : '/login'" custom>
+            <Button
+              :label="loggedIn ? 'Buka Dashboard' : 'Coba Demo'"
+              size="small"
+              rounded
+              class="h-10 px-5 font-semibold"
+              @click="navigate"
+            />
+          </RouterLink>
+        </div>
       </nav>
     </header>
 
-    <main class="flex-1 pt-6 md:pt-8">
+    <main class="flex-1">
       <slot />
     </main>
 
-    <footer class="border-t border-border px-3 md:px-6">
+    <footer class="border-t border-border bg-surface">
       <div
-        class="mx-auto flex max-w-7xl flex-col gap-2 px-2 py-8 text-label text-tertiary sm:flex-row sm:items-center sm:justify-between md:px-12"
+        class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-label text-secondary sm:flex-row sm:items-center sm:justify-between md:px-10"
       >
-        <div class="flex items-center gap-3">
-          <BrandMark size="sm" :wordmark="false" />
-          <span>Serein · Dibuat untuk satu orang, dengan rapi.</span>
+        <div class="flex flex-wrap items-center gap-3">
+          <BrandMark size="sm" />
+          <span class="text-tertiary">Produk oleh Bisa Gitu Studio</span>
         </div>
-        <span>© {{ year }}</span>
+
+        <div class="flex flex-wrap items-center gap-6 text-label">
+          <a
+            href="https://github.com/lewyinn"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 font-medium text-ink transition-colors hover:text-accent"
+          >
+            <PhGithubLogo weight="fill" class="size-4" aria-hidden="true" />
+            <span>github.com/lewyinn</span>
+          </a>
+          <a
+            href="https://bisagitu.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 font-medium text-accent transition-colors hover:text-accent-hover"
+          >
+            <PhGlobe class="size-4" aria-hidden="true" />
+            <span>bisagitu.com</span>
+          </a>
+          <span class="text-tertiary">© {{ year }} Bisa Gitu Studio</span>
+        </div>
       </div>
     </footer>
   </div>

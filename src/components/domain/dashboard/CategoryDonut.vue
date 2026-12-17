@@ -43,7 +43,7 @@ const chartData = computed(() => ({
       data: slices.value.map((s) => s.amount),
       backgroundColor: slices.value.map((s) => s.color),
       borderColor: cssVar('--surface'),
-      borderWidth: 2,
+      borderWidth: 3,
       hoverOffset: 4,
     },
   ],
@@ -52,21 +52,20 @@ const chartData = computed(() => ({
 const chartOptions = computed(() => ({
   responsive: true,
   maintainAspectRatio: false,
-  cutout: '72%',
+  cutout: '68%',
   plugins: {
     legend: { display: false },
     tooltip: {
-      backgroundColor: cssVar('--surface-sunken'),
-      borderColor: cssVar('--border-strong'),
-      borderWidth: 1,
-      titleColor: cssVar('--ink'),
-      bodyColor: cssVar('--text-secondary'),
+      backgroundColor: cssVar('--ink'),
+      borderWidth: 0,
+      titleColor: cssVar('--on-ink'),
+      bodyColor: cssVar('--accent-2'),
       padding: 10,
       cornerRadius: 10,
       callbacks: {
         label: (item: { dataIndex: number }) => {
           const s = slices.value[item.dataIndex]
-          return s ? `${formatRupiah(s.amount)} · ${formatPercent(s.pct)}` : ''
+          return s ? `${formatRupiah(s.amount)} (${formatPercent(s.pct)})` : ''
         },
       },
     },
@@ -83,26 +82,30 @@ const summary = computed(
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
-    <div class="relative mx-auto size-48" role="img" :aria-label="summary">
+  <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+    <div class="relative mx-auto size-44 shrink-0 sm:mx-0" role="img" :aria-label="summary">
       <Chart type="doughnut" :data="chartData" :options="chartOptions" class="size-full" />
       <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
         <span class="text-caption text-tertiary">Total</span>
-        <span class="num text-h2">{{ formatCompact(total) }}</span>
+        <span class="num font-mono text-h2 font-bold text-ink">{{ formatCompact(total) }}</span>
       </div>
     </div>
-    <ul class="flex flex-wrap gap-2">
+
+    <ul class="flex min-w-0 flex-1 flex-col gap-2">
       <li v-for="s in slices" :key="s.key">
         <component
-          :is="s.id ? 'a' : 'span'"
+          :is="s.id ? 'a' : 'div'"
           :href="s.id ? '#' : undefined"
-          class="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-caption"
+          class="flex items-center gap-2.5 rounded-control px-2 py-1.5 transition-colors"
           :class="s.id ? 'hover:bg-surface-muted' : ''"
           @click.prevent="s.id && emit('select', s.id)"
         >
-          <span class="size-2 shrink-0 rounded-full" :style="{ backgroundColor: s.color }" aria-hidden="true" />
-          <span class="text-secondary">{{ s.name }}</span>
-          <span class="num font-semibold text-ink">{{ formatPercent(s.pct) }}</span>
+          <span class="size-2.5 shrink-0 rounded-full" :style="{ backgroundColor: s.color }" aria-hidden="true" />
+          <span class="min-w-0 flex-1 truncate text-label font-medium text-ink">{{ s.name }}</span>
+          <span class="rounded-md bg-surface-muted px-1.5 py-0.5 text-caption font-semibold text-secondary">
+            {{ formatPercent(s.pct) }}
+          </span>
+          <span class="num shrink-0 font-mono text-caption font-bold text-ink">{{ formatCompact(s.amount) }}</span>
         </component>
       </li>
     </ul>

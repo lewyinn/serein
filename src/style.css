@@ -4,87 +4,84 @@
 @import 'tailwindcss-primeui';
 
 /*
- * Tema "Laut Senja". Setiap token warna ditulis sekali sebagai light-dark(terang, gelap).
- * Mode mengikuti preferensi sistem; pilihan pengguna disimpan di <meta name="color-scheme">
- * (lihat index.html dan composables/common/useColorScheme.ts) lalu dipetakan ke properti
- * color-scheme di bawah, sehingga CSS tetap benar walau JavaScript tidak jalan.
+ * Tema "Serein V2 — Modern Fintech" (Light-Only).
+ * Palet utama FinSuite Blue (#2F7CF6 / #1D4ED8), Vibrant Lime (#A9EC51), Deep Midnight (#0E111B),
+ * kanvas #F8FAFC, dan permukaan kartu #FFFFFF. Tanpa mode gelap dan tanpa warna ungu pada grafik.
  */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  --canvas: light-dark(#f3eee6, #08191d);
-  --surface: light-dark(#fffcf7, #0f252b);
-  --surface-muted: light-dark(#e9e2d6, #153038);
-  --surface-sunken: light-dark(#dfd7c9, #1b3b44);
-  --border: light-dark(#d8cfbf, #21424b);
-  --border-strong: light-dark(#8e8573, #4f7c87);
-  --ink: light-dark(#0d2b31, #f5efe6);
-  --ink-hover: light-dark(#1a3d44, #ddd5c9);
-  --on-ink: light-dark(#fffcf7, #08191d);
-  --text-secondary: light-dark(#47595c, #a7babd);
-  --text-tertiary: light-dark(#556567, #8ba0a4);
-  --neutral-500: light-dark(#7b8789, #5e7479);
+  --canvas: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --surface-sunken: #e2e8f0;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --ink: #0e111b;
+  --ink-hover: #1e293b;
+  --on-ink: #ffffff;
+  --text-secondary: #475569;
+  --text-tertiary: #64748b;
+  --neutral-500: #94a3b8;
 
-  /* Warna utama: petrol di mode terang, aprikot di mode gelap. */
-  --accent: light-dark(#0f4a54, #ffb98a);
-  --accent-hover: light-dark(#0b3a42, #ffcba6);
-  --on-accent: light-dark(#fffcf7, #08191d);
-  --on-accent-muted: light-dark(#c3d6d8, #4a3221);
-  --accent-soft: light-dark(#ffe4cf, #1e4852);
-  --accent-ink: light-dark(#0f4a54, #ffc9a3);
-  /* Warna kedua: kebalikan dari warna utama, untuk bidang kartu penyeimbang. */
-  --accent-2: light-dark(#ffb98a, #1c5560);
-  --on-accent-2: light-dark(#0d2b31, #f5efe6);
-  --on-accent-2-muted: light-dark(#4f3a2a, #b4cbcf);
-  --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
+  /* Warna utama: FinSuite Blue & aksen Vibrant Lime. */
+  --accent: #2f7cf6;
+  --accent-hover: #1d4ed8;
+  --on-accent: #ffffff;
+  --on-accent-muted: #dbeafe;
+  --accent-soft: #eef4ff;
+  --accent-ink: #1d4ed8;
+  --accent-2: #a9ec51;
+  --on-accent-2: #0e111b;
+  --on-accent-2-muted: #365314;
+  --focus-ring: color-mix(in srgb, var(--accent) 45%, transparent);
 
-  --income: light-dark(#156f3e, #5be08f);
-  --income-soft: light-dark(#ddefe2, #12352a);
-  --expense: light-dark(#bc2f26, #ff7a70);
-  --expense-soft: light-dark(#f9e0dc, #3a1f20);
-  --transfer: light-dark(#47595c, #a7babd);
-  --transfer-soft: light-dark(#e9e2d6, #153038);
-  --warning: light-dark(#855700, #f2c14e);
-  --warning-soft: light-dark(#f6e8c6, #33301a);
-  --info: light-dark(#47595c, #a7babd);
-  --info-soft: light-dark(#e4e6e1, #173038);
-  --scope-personal: light-dark(#0b6e68, #5cd1c0);
-  --scope-personal-soft: light-dark(#d8efea, #123a3a);
-  --scope-business: light-dark(#8f4310, #ffb98a);
-  --scope-business-soft: light-dark(#ffe4cf, #3a2a1f);
+  /* Gradien tombol primer & atmosfer atas V2. */
+  --btn-primary-bg: linear-gradient(135deg, #2f7cf6 0%, #1d4ed8 100%);
+  --btn-primary-hover-bg: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+  --btn-primary-shadow: 0 8px 20px -4px rgb(47 124 246 / 0.34);
+  --atmosphere-top: linear-gradient(180deg, rgb(224 242 254 / 0.55) 0%, rgb(236 252 203 / 0.18) 55%, rgb(248 250 252 / 0) 100%);
 
-  /* Palet chart: kedua kolom lolos validator skill dataviz terhadap --surface masing-masing mode. */
-  --chart-1: light-dark(#cf5a22, #e1642d);
-  --chart-2: light-dark(#0a8f88, #209993);
-  --chart-3: light-dark(#a17e14, #b18d2a);
-  --chart-4: light-dark(#3f6db3, #4b7cba);
-  --chart-5: light-dark(#a9416b, #c1587d);
-  --chart-6: light-dark(#5e9a2e, #659e41);
-  --chart-other: light-dark(#9a948a, #5e7479);
+  --income: #16a34a;
+  --income-soft: #f0fdf4;
+  --expense: #dc2626;
+  --expense-soft: #fef2f2;
+  --transfer: #2f7cf6;
+  --transfer-soft: #eef4ff;
+  --warning: #d97706;
+  --warning-soft: #fffbeb;
+  --info: #0284c7;
+  --info-soft: #e0f2fe;
+  --scope-personal: #0284c7;
+  --scope-personal-soft: #e0f2fe;
+  --scope-business: #2f7cf6;
+  --scope-business-soft: #eef4ff;
 
-  /* Kertas invoice selalu putih, di kedua mode. */
+  /* Palet chart V2: bebas ungu, kontras tinggi di permukaan putih. */
+  --chart-1: #2f7cf6;
+  --chart-2: #a9ec51;
+  --chart-3: #0ea5e9;
+  --chart-4: #0e111b;
+  --chart-5: #16a34a;
+  --chart-6: #d97706;
+  --chart-other: #cbd5e1;
+
+  /* Kertas invoice selalu putih. */
   --paper: #ffffff;
-  --paper-ink: #1a1917;
-  --paper-muted: #6b675f;
-  --paper-border: #e4e1db;
+  --paper-ink: #0e111b;
+  --paper-muted: #64748b;
+  --paper-border: #e2e8f0;
 
-  /* Logo Serein (Tirai gerimis): warnanya tetap di kedua mode, seperti ikon aplikasi. */
-  --brand-tile: #0f4a54;
-  --brand-mark: #fff4e8;
-  --brand-spark: #ffb98a;
+  /* Logo Serein V2: ubin biru gradien dengan spark lime. */
+  --brand-tile: #2f7cf6;
+  --brand-mark: #ffffff;
+  --brand-spark: #a9ec51;
 
-  --elevation-xs: 0 1px 2px light-dark(rgb(13 43 49 / 0.06), rgb(0 0 0 / 0.3));
-  --elevation-md: 0 10px 28px -10px light-dark(rgb(13 43 49 / 0.22), rgb(0 0 0 / 0.6));
-  --elevation-lg: 0 28px 56px -16px light-dark(rgb(13 43 49 / 0.3), rgb(0 0 0 / 0.7));
+  --elevation-xs: 0 1px 2px rgb(14 17 27 / 0.04);
+  --elevation-md: 0 8px 24px -6px rgb(14 17 27 / 0.08);
+  --elevation-lg: 0 24px 48px -16px rgb(14 17 27 / 0.14);
 
   --ease-clario: cubic-bezier(0.2, 0.8, 0.2, 1);
-
-  &:has(> head > meta[name='color-scheme'][content='light']) {
-    color-scheme: light;
-  }
-  &:has(> head > meta[name='color-scheme'][content='dark']) {
-    color-scheme: dark;
-  }
 }
 
 @theme inline {
@@ -256,6 +253,23 @@
 }
 
 @layer components {
+  .p-button:not(.p-button-secondary):not(.p-button-danger):not(.p-button-success):not(.p-button-warn):not(.p-button-info):not(.p-button-contrast):not(.p-button-outlined):not(.p-button-text):not(.p-button-link) {
+    background: var(--btn-primary-bg);
+    border-color: transparent;
+    box-shadow: var(--btn-primary-shadow);
+  }
+
+  .p-button:not(.p-button-secondary):not(.p-button-danger):not(.p-button-success):not(.p-button-warn):not(.p-button-info):not(.p-button-contrast):not(.p-button-outlined):not(.p-button-text):not(.p-button-link):not(:disabled):hover {
+    background: var(--btn-primary-hover-bg);
+    border-color: transparent;
+  }
+
+  .v2-atmosphere-top {
+    background-image: var(--atmosphere-top);
+    background-repeat: no-repeat;
+    background-size: 100% 240px;
+  }
+
   .p-button-icon-only {
     padding-inline: 0;
   }
